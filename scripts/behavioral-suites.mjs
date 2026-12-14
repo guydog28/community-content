@@ -60,10 +60,11 @@ try {
 } catch (error) {
     if (!(error instanceof LaneError)) throw error;
     console.error(`[behavior] ${error.message}`);
-    process.exit(1);
 } finally {
     await staged?.stop();
 }
+
+if (!result) process.exit(1);
 
 for (const run of result.runs) console.log(`[behavior] ${summarize(run)}`);
 if (reportPath) fs.writeFileSync(reportPath, `${JSON.stringify(result, null, 2)}\n`);

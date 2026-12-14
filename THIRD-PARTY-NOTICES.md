@@ -17,7 +17,7 @@ EzClassify authored classification-scheme definitions as strings. They are
 EzClassify authored source, compiled from `src/`; they import nothing beyond
 the Node built-ins.
 
-The published set is declared by the `files` field: `dist`, `!dist/**/*.map`, `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.md`.
+The published set is declared by the `files` field: `dist/lib`, `dist/test-suites`, `dist/SHA256SUMS`, `!dist/**/*.map`, `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.md`.
 
 The toolchain used to author, validate, and build the schemes is declared
 under `devDependencies`. None of it is imported by the shipped artifact,

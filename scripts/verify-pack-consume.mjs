@@ -125,6 +125,27 @@ check(
 if (failures.length > 0) finish();
 const tarball = path.join(tarballDir, onDisk);
 
+const releaseFiles = new Set([
+    'dist/SHA256SUMS',
+    'LICENSE',
+    'package.json',
+    'README.md',
+    'THIRD-PARTY-NOTICES.md',
+]);
+const unexpected = JSON.parse(packed.stdout)[0]
+    .files.map(({ path }) => path)
+    .filter(
+        (name) =>
+            !name.startsWith('dist/lib/') &&
+            !name.startsWith('dist/test-suites/') &&
+            !releaseFiles.has(name),
+    );
+check(
+    'tarball ships only package output and release metadata',
+    unexpected.length === 0,
+    unexpected.join('\n'),
+);
+
 // 2. install
 
 writeFileSync(

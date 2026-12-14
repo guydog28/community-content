@@ -26,6 +26,9 @@ export const SESSION = 'community-content-behavior';
 /** How long a staged runtime has to print its listening line. */
 const START_TIMEOUT_MS = 60_000;
 
+/** How long a shutdown signal may take to stop the runtime. */
+const STOP_TIMEOUT_MS = 1_000;
+
 /** Raised when the lane cannot reach a verdict, as opposed to a suite failing. */
 export class LaneError extends Error {}
 
@@ -259,6 +262,32 @@ function listeningAddress(line) {
     return /listening on (\S+)/.exec(line)?.[1];
 }
 
+/** Send a signal and wait at most one shutdown interval for the child to exit. */
+function signalAndWait(child, signal) {
+    if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null)
+        return Promise.resolve(true);
+    return new Promise((resolve) => {
+        const onExit = () => {
+            clearTimeout(timer);
+            resolve(true);
+        };
+        const timer = setTimeout(() => {
+            child.removeListener('exit', onExit);
+            resolve(false);
+        }, STOP_TIMEOUT_MS);
+        child.once('exit', onExit);
+        child.kill(signal);
+    });
+}
+
+async function stopStaged(child) {
+    if (await signalAndWait(child, 'SIGTERM')) return;
+    if (await signalAndWait(child, 'SIGKILL')) return;
+    child.stdout.destroy();
+    child.stderr.destroy();
+    child.unref();
+}
+
 /**
  * Start the authoring runtime a stage plan describes and wait for it to listen.
  *
@@ -333,17 +362,13 @@ export async function launchStaged(planFile) {
             clearTimeout(timer);
             reject(new LaneError(`the staged authoring runtime exited with ${code}: ${output()}`));
         });
-    }).catch((error) => {
-        child.kill('SIGKILL');
+    }).catch(async (error) => {
+        settled = true;
+        await stopStaged(child);
         throw error;
     });
     return {
         baseUrl: `http://${address}`,
-        stop: () =>
-            new Promise((resolve) => {
-                child.removeAllListeners('close');
-                child.once('exit', () => resolve());
-                child.kill('SIGTERM');
-            }),
+        stop: () => stopStaged(child),
     };
 }

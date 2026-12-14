@@ -3,9 +3,8 @@
  * Generate THIRD-PARTY-NOTICES.md from the current direct production
  * dependency set in package.json.
  *
- * The published artifact is a tree of compiled scheme JSON documents plus the
- * small library that exposes them, and that library has no production
- * dependencies today. CI regenerates this file and diffs it against the
+ * The package ships authored YAML strings, type declarations, compiled behavior
+ * suites and checksums. It has no production dependencies today. CI regenerates this file and diffs it against the
  * committed copy, so the moment a production dependency is added the diff
  * fails until the notice (and a license review) catches up.
  *

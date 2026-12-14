@@ -34,13 +34,14 @@ confirm availability with a maintainer. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Installing a scheme
 
 Schemes are plain YAML. To run them, put the files from `scheme-folder/` in
-the content folder of an EzClassify runtime (`EZCLASSIFY_CONTENT_DIR`) and
+the content folder of a standalone EzClassify runtime (`EZCLASSIFY_CONTENT_DIR`) and
 restart it. Community content is unsigned, so the runtime loads it as local
 content and records each document's SHA-256 digest when it starts. Every
 release lists the expected digests in a `SHA256SUMS` file (`dist/SHA256SUMS` in
 the npm package) so you can compare. The content is Apache-2.0: copy it, edit
-it, or fork it under your own ids. The npm package is the authored source of
-the published schemes, for reading, diffing, and tooling:
+it, or fork it under your own ids. The npm package includes six schemes for reading,
+diffing and tooling. For the other six worked examples, use the YAML files
+directly from [the scheme folder](scheme-folder/schemes/).
 
 ```bash
 npm install @ezclassify/schemes
@@ -53,7 +54,8 @@ their delivery.
 
 ### Reading the authored YAML
 
-Each scheme has a subpath export carrying its authored YAML as a string,
+Each [packaged scheme](docs/API.md#authored-yaml-strings) has a subpath
+export carrying its authored YAML as a string,
 byte-identical to the file in this repository. Diff it against a local copy or
 feed it to your own tooling:
 
@@ -64,8 +66,8 @@ console.log(tlpSchemeYaml.startsWith('scheme:')); // true
 ```
 
 `@ezclassify/schemes/cvss` and `@ezclassify/schemes/cvss-v4` export
-`cvssSchemeYaml` and `cvssV4SchemeYaml`. Importing the package root re-exports
-every published scheme. The package has no runtime dependencies.
+`cvssSchemeYaml` and `cvssV4SchemeYaml`. The package root exports TLP 2.0, CVSS 3.1,
+CVSS 4.0 and the three Cedar Valley schemes. The package has no runtime dependencies.
 
 ## API reference
 

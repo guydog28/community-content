@@ -117,6 +117,25 @@ describe('the behavioral lane', () => {
     expect(result.err).toContain('cannot be read')
   })
 
+  it.each([false, true])(
+    'stops the staged runtime after rejected health (ignores SIGTERM: %s)',
+    async (ignore) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'behavior-stop-'))
+      temps.push(dir)
+      const stopped = path.join(dir, 'stopped')
+      const result = await staged({
+        FAKE_REFUSE_HEALTH: '1',
+        FAKE_STOPPED: stopped,
+        ...(ignore ? { FAKE_IGNORE_SIGTERM: '1' } : {}),
+      })
+      expect(result.code).toBe(1)
+      expect(result.err).toContain('health answer is unusable: unavailable')
+      const [pid, ...shutdown] = fs.readFileSync(stopped, 'utf-8').trim().split('\n')
+      expect(shutdown).toEqual(['SIGTERM'])
+      expect(() => process.kill(Number(pid), 0)).toThrow(/ESRCH/)
+    },
+  )
+
   it('starts the planned runtime, runs every suite on a draft of its composition, and passes', async () => {
     const result = await staged()
     expect(result.code).toBe(0)

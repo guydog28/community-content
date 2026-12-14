@@ -73,7 +73,9 @@
         "./test-suites.json": "./dist/test-suites/index.json"
     },
     "files": [
-        "dist",
+        "dist/lib",
+        "dist/test-suites",
+        "dist/SHA256SUMS",
         "!dist/**/*.map",
         "README.md",
         "LICENSE",

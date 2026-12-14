@@ -30,7 +30,9 @@ const server = createServer((request, response) => {
             response.end(JSON.stringify(value));
         };
         if (request.url === '/v1/health')
-            return send(200, { status: 'ok', engineVersion: '9.9.9-fake' });
+            return process.env.FAKE_REFUSE_HEALTH
+                ? send(503, { message: 'unavailable' })
+                : send(200, { status: 'ok', engineVersion: '9.9.9-fake' });
         if (request.url === '/v1/sandbox/ctx') {
             if (process.env.FAKE_REFUSE_DRAFTS) return send(422, { message: 'does not compose' });
             return send(200, { contextId: `sbx-${text.length}` });
@@ -61,6 +63,14 @@ if (process.env.FAKE_CRASH !== undefined) crash();
 else
     server.listen(0, '127.0.0.1', () => {
         const address = `127.0.0.1:${server.address().port}`;
+        if (process.env.FAKE_STOPPED) {
+            const stopped = process.env.FAKE_STOPPED;
+            appendFileSync(stopped, `${process.pid}\n`);
+            setTimeout(() => {
+                appendFileSync(stopped, 'self-exit\n');
+                process.exit(3);
+            }, 4_000).unref();
+        }
         if (process.env.FAKE_DECOY_LISTENING)
             process.stdout.write(
                 `${JSON.stringify({ level: 'info', event: 'metrics', message: 'listening on 127.0.0.1:1 for metrics' })}\n`,
@@ -79,4 +89,7 @@ else
             setTimeout(() => process.stdout.write(line.slice(cut)), 100),
         );
     });
-process.on('SIGTERM', () => server.close(() => process.exit(0)));
+process.on('SIGTERM', () => {
+    if (process.env.FAKE_STOPPED) appendFileSync(process.env.FAKE_STOPPED, 'SIGTERM\n');
+    if (!process.env.FAKE_IGNORE_SIGTERM) server.close(() => process.exit(0));
+});
